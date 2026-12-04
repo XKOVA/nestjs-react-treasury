@@ -89,6 +89,10 @@
   margin: 0 0 0.8rem;
   overflow-wrap: anywhere;
 }
+/* Card text can hold full wallet and Safe addresses; let them wrap on narrow screens. */
+.workforce-layout .card p {
+  overflow-wrap: anywhere;
+}
 .workforce-layout dt {
   font-weight: 700;
 }
