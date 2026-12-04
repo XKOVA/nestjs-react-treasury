@@ -6,6 +6,8 @@
 - Add an `oidc` provider ID for staff sign-in with any other OpenID Connect provider, alongside `auth0` and `cognito`. The `oidc` ID is tested only with a simulated provider.
 
 - Override `ws` to `8.23.0` (GHSA-37g9-w4hg-h9qr, reached through `viem`); `npm audit` reports 0 vulnerabilities. `viem` is unchanged.
+- Update dependencies to the latest release in their current major version, including NestJS 12.6.3, Vite 8.4.1, Playwright 1.65.2, openid-client 6.9.1 and jose 6.2.19. TypeScript stays on 5.9.3 and Node.js types on 22.x.
+- Update the CI actions to `actions/checkout` 7.0.1 and `actions/setup-node` 7.1.0, pinned by commit.
 - Pin public server SDK `0.1.0-alpha.19`. Treasury transfer drafts reuse their durable per-work `Idempotency-Key`; an explicit **Recover Saved Draft** replays an unresolved draft with the same key so XKOVA returns the existing draft instead of reserving another Safe nonce. `idempotency_conflict` stops the saved request with a clear `conflict` state.
 - Map `tokenization_safe_nonce_blocked` and `treasury_transfer_nonce_blocked` to 409 `SAFE_NONCE_BLOCKED` with a bounded blocker list (operations, transfers, `unreservedSafeNonces`); no automatic retry. Unexecuted proposals now say they hold a Safe nonce and block tokenization builds on that Safe.
 - Workforce sessions follow the alpha.19 defaults: inspection outside the store lock with single-flight and a persisted `refreshCeilingExpiresAt`; tests cover the ceiling, terminal refresh refusal and encrypted-store persistence.
