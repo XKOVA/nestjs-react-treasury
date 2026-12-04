@@ -2,11 +2,11 @@
 
 This guide lists what the Treasury workforce sandbox requires from an OpenID Connect provider other than Auth0 or Amazon Cognito, for example Okta or Microsoft Entra ID. Each requirement below is enforced by the starter code in `apps/api/src/auth/oidc.ts`, `apps/api/src/auth/workforce.ts` and `apps/api/src/sandbox/`.
 
-Status: Not tested. Okta, Microsoft Entra ID and other OIDC providers have not been tested with this starter. Auth0 and Amazon Cognito are the tested providers.
+Status: Tested with Auth0 and Amazon Cognito. The `oidc` provider ID is covered by automated tests with a simulated provider only. Okta, Microsoft Entra ID and other real providers are not tested.
 
 ## Contents
 
-- [Provider Name in the Configuration](#provider-name-in-the-configuration)
+- [Provider ID in the Configuration](#provider-id-in-the-configuration)
 - [Client and Flow](#client-and-flow)
 - [Issuer, Discovery and Keys](#issuer-discovery-and-keys)
 - [ID Token Checks](#id-token-checks)
@@ -15,9 +15,17 @@ Status: Not tested. Okta, Microsoft Entra ID and other OIDC providers have not b
 - [Fresh Authorization Requirements](#fresh-authorization-requirements)
 - [Register in XKOVA](#register-in-xkova)
 
-## Provider Name in the Configuration
+## Provider ID in the Configuration
 
-The `provider` field in the private workforce configuration file accepts only `auth0` or `cognito`. Apart from the label on the sign-in button, the shared callback path and the Auth0-only `actionConnection` setting, the sign-in code has no provider-specific behavior. Using another provider therefore means choosing one of those two values, or changing the schema in `apps/api/src/sandbox/config.ts`. Neither option has been tested.
+The `provider` field in the private workforce configuration file accepts one of these IDs:
+
+- `auth0` for Auth0.
+- `cognito` for Amazon Cognito.
+- `oidc` for any other OpenID Connect provider, such as Okta or Microsoft Entra ID.
+
+Use `oidc` for your provider. The ID sets the shared callback path and the label on the sign-in button. The sign-in and token checks below are the same for every ID. The only provider-specific option is `actionConnection`, which applies to Auth0 and is refused for `oidc`.
+
+The sign-in button for `oidc` reads **Continue With Single Sign-On**. To show your provider's name instead, change `providerLabel` in `apps/web/src/sandbox/App.tsx`.
 
 ## Client and Flow
 
@@ -61,9 +69,9 @@ The server builds callback URLs from `APP_ORIGIN` and `callbackMode`. The exampl
 | `callbackMode`        | Sign-in callback                                      | Fresh authorization callback                           |
 | --------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
 | `dedicated` (default) | `https://localhost:5445/api/workforce/login/callback` | `https://localhost:5445/api/workforce/action/callback` |
-| `shared`              | `https://localhost:5445/api/auth/PROVIDER/callback`   | `https://localhost:5445/api/auth/PROVIDER/callback`    |
+| `shared`              | `https://localhost:5445/api/auth/oidc/callback`       | `https://localhost:5445/api/auth/oidc/callback`        |
 
-In shared mode, `PROVIDER` is the configured `provider` value, `auth0` or `cognito`. Register the exact URLs with your provider and in XKOVA. The starter does not redirect to the provider's logout endpoint.
+The dedicated paths are the same for every provider ID. In shared mode, the path holds the configured `provider` value; for Auth0 or Cognito it is `auth0` or `cognito` instead of `oidc`. Register the exact URLs with your provider and in XKOVA. The starter does not redirect to the provider's logout endpoint.
 
 ## Sign-In Requirements
 

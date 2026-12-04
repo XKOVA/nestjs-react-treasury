@@ -5,6 +5,7 @@ import {
   type LedgerCommand,
   signingReview,
   type SigningReview,
+  type WorkforceProviderId,
 } from '@starter/contracts';
 import {
   InformationDialog,
@@ -28,6 +29,15 @@ import { WorkforceSidebar } from './Sidebar.js';
 import { ProductWorkspace } from './ProductWorkspace.js';
 import { LedgerWorkspace, LedgerRequest } from './LedgerWorkspace.js';
 import { workforceTour } from './tour.js';
+
+/** Sign-in label for the configured provider. `oidc` covers any other OpenID Connect provider. */
+function providerLabel(provider: WorkforceProviderId) {
+  return provider === 'auth0'
+    ? 'Auth0'
+    : provider === 'cognito'
+      ? 'Cognito'
+      : 'Single Sign-On';
+}
 
 /** Real sandbox staff journey. Every mutation is explicit; safe server state alone advances the guide. */
 /** A saved product draft is the only unresolved work this app can recover with its retained key. */
@@ -1048,11 +1058,7 @@ export function WorkforceApp() {
         <a href="/">XKOVA</a>
         <span className="workforce-badge">Sandbox · Unverified Journey</span>
         <span>
-          {runtime?.provider === 'auth0'
-            ? 'Auth0'
-            : runtime?.provider === 'cognito'
-              ? 'Cognito'
-              : 'Provider Setup'}
+          {runtime ? providerLabel(runtime.provider) : 'Provider Setup'}
         </span>
         {session && (
           <button
@@ -1095,8 +1101,7 @@ export function WorkforceApp() {
                   )
                 }
               >
-                Continue With{' '}
-                {runtime?.provider === 'cognito' ? 'Cognito' : 'Auth0'}
+                Continue With {providerLabel(runtime?.provider ?? 'auth0')}
               </button>
               {new URLSearchParams(location.search).get('login') ===
                 'recoverable' && (

@@ -21,7 +21,7 @@ The starter is an XKOVA integration behind your own identity provider: Auth0, Am
 
 Treasury has one sign-on path: staff (workforce) sign-on. It has no member sign-on.
 
-1. A staff member chooses **Continue With Auth0** or **Continue With Cognito**. Your provider signs them in.
+1. A staff member chooses **Continue With Auth0**, **Continue With Cognito** or, for any other OIDC provider, **Continue With Single Sign-On**. Your provider signs them in.
 2. Your provider returns an authorization code to this starter's server. The server exchanges it, verifies the signed ID token and exchanges that proof for an XKOVA staff session. XKOVA checks that the provider subject is admitted to your staff application and returns its roles and resource grants.
 3. Wallet setup and Safe transaction signing happen on the XKOVA-hosted signing page. Before these actions, the server asks your provider for a fresh sign-in that meets the action policy registered in XKOVA.
 4. The server reads verified results, such as signatures, execution and balances, through the XKOVA API.
@@ -36,7 +36,7 @@ flowchart LR
   BFF -->|5. Read verified results| XKOVA
 ```
 
-Status: Tested with Auth0 and Amazon Cognito. Other OIDC providers are not tested.
+Status: Tested with Auth0 and Amazon Cognito. The `oidc` provider ID is covered by automated tests with a simulated provider only. Okta, Microsoft Entra ID and other real providers are not tested.
 
 ### What You Configure in Your Provider
 
@@ -48,9 +48,9 @@ Status: Tested with Auth0 and Amazon Cognito. Other OIDC providers are not teste
 | ID token signing          | RS256                                                                                                            |
 | Token endpoint auth       | Client secret sent in the request body (`client_secret_post`)                                                    |
 | Callback URLs, default    | `https://localhost:5445/api/workforce/login/callback` and `https://localhost:5445/api/workforce/action/callback` |
-| Callback URL, shared mode | `https://localhost:5445/api/auth/auth0/callback` or `https://localhost:5445/api/auth/cognito/callback`           |
+| Callback URL, shared mode | `https://localhost:5445/api/auth/PROVIDER/callback`                                                              |
 
-Replace `https://localhost:5445` with your own `APP_ORIGIN`. The starter does not redirect to the provider's logout endpoint, so no logout URL is required.
+`PROVIDER` is the configured `provider` value: `auth0`, `cognito`, or `oidc` for any other OIDC provider. Replace `https://localhost:5445` with your own `APP_ORIGIN`. The starter does not redirect to the provider's logout endpoint, so no logout URL is required.
 
 ### What You Configure in the XKOVA Console
 

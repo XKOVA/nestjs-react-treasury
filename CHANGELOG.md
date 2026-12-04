@@ -3,6 +3,7 @@
 ## 0.1.0-preview.1: Unreleased
 
 - Add a Bring Your Own Sign-On section to the README, a guide for other OIDC providers, and exact callback URLs in every provider guide. Rewrite the public docs in plain language.
+- Add an `oidc` provider ID for staff sign-in with any other OpenID Connect provider, alongside `auth0` and `cognito`. The `oidc` ID is tested only with a simulated provider.
 
 - Override `ws` to `8.23.0` (GHSA-37g9-w4hg-h9qr, reached through `viem`); `npm audit` reports 0 vulnerabilities. `viem` is unchanged.
 - Pin public server SDK `0.1.0-alpha.19`. Treasury transfer drafts reuse their durable per-work `Idempotency-Key`; an explicit **Recover Saved Draft** replays an unresolved draft with the same key so XKOVA returns the existing draft instead of reserving another Safe nonce. `idempotency_conflict` stops the saved request with a clear `conflict` state.

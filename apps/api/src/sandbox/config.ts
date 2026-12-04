@@ -1,11 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
+import { workforceProviderIdSchema } from '@starter/contracts';
 import { resolveXKOVAOrigins } from './origins.js';
 
 const https = z.url().refine((v) => new URL(v).protocol === 'https:');
 const schema = z
   .object({
-    provider: z.enum(['auth0', 'cognito']),
+    /** `auth0`, `cognito`, or `oidc` for any other OpenID Connect provider. */
+    provider: workforceProviderIdSchema,
+    /** Auth0 only: the schema refuses it for `cognito` and `oidc`. */
     actionConnection: z
       .string()
       .regex(/^[a-zA-Z0-9_-]{1,128}$/)

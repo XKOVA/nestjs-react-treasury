@@ -6,6 +6,13 @@ export const hexData = z
   .regex(/^0x(?:[0-9a-fA-F]{2})*$/)
   .max(131074);
 export const operationReference = z.string().uuid();
+/**
+ * Staff identity provider ID. `auth0` and `cognito` are the tested providers; `oidc` is one ID for any other
+ * OpenID Connect provider that meets the same checks (see docs/providers/oidc.md). It is tested only with a
+ * simulated provider. The ID sets the shared callback path and the sign-in label, nothing else.
+ */
+export const workforceProviderIdSchema = z.enum(['auth0', 'cognito', 'oidc']);
+export type WorkforceProviderId = z.infer<typeof workforceProviderIdSchema>;
 /** JSON-safe exact typed data. Integer fields are decoded only from their declared EIP-712 types. */
 export const walletTypedData = z
   .object({

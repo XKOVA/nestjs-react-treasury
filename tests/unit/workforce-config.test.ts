@@ -60,6 +60,24 @@ describe('workforce callback configuration, no provider calls', () => {
     ).rejects.toThrow('Invalid private workforce registration file');
   });
 
+  it('accepts the generic oidc provider ID and still rejects an unknown ID or an oidc action connection', async () => {
+    expect(
+      (await settings({ ...provider, provider: 'oidc' })).provider,
+    ).toMatchObject({
+      provider: 'oidc',
+    });
+    await expect(settings({ ...provider, provider: 'okta' })).rejects.toThrow(
+      'Invalid private workforce registration file',
+    );
+    await expect(
+      settings({
+        ...provider,
+        provider: 'oidc',
+        actionConnection: 'fixture-passkeys',
+      }),
+    ).rejects.toThrow('Invalid private workforce registration file');
+  });
+
   it('preserves dedicated callbacks when the routing choice is omitted', async () => {
     expect((await settings(provider)).provider.callbackMode).toBeUndefined();
   });

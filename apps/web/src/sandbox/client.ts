@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ledgerWorkView } from '@starter/contracts';
+import { ledgerWorkView, workforceProviderIdSchema } from '@starter/contracts';
 
 const id = z.string().min(1).max(128),
   uint = z
@@ -28,7 +28,7 @@ export const runtimeSchema = z
     identity: z.literal('workforce'),
     tenantId: z.uuid(),
     workspaceId: z.uuid(),
-    provider: z.enum(['auth0', 'cognito']),
+    provider: workforceProviderIdSchema,
     /** Server-validated exact origins; the browser never derives or widens them. */
     apiOrigin: exactOrigin.refine((v) => v !== 'https://api.xkova.com'),
     signingOrigin: exactOrigin,

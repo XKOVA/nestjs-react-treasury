@@ -501,6 +501,46 @@ describe('T02/T03/T08 actual mounted workforce HTTP + PostgreSQL with controlled
     expect(env.upstream.metrics.sessionExchanges).toBe(0);
   });
 
+  it('signs staff in through the generic oidc provider ID on its shared callback and reports oidc at runtime', async () => {
+    const env = await environment(
+      'https://sandbox-api.xkova.com',
+      (upstream) => {
+        upstream.settings.origin = 'https://localhost:5443';
+        upstream.settings.provider.provider = 'oidc';
+        upstream.settings.provider.callbackMode = 'shared';
+        upstream.controls.callbackUris = [
+          'https://localhost:5443/api/auth/oidc/callback',
+        ];
+      },
+    );
+    const alice = env.actor(0);
+    const start = await alice.request('post', '/api/workforce/login');
+    expect(start.status).toBe(200);
+    expect(
+      new URL(start.body.authorizationUrl).searchParams.get('redirect_uri'),
+    ).toBe('https://localhost:5443/api/auth/oidc/callback');
+    const callback = env.upstream.authorize(start.body.authorizationUrl, 0);
+    expect(callback.pathname).toBe('/api/auth/oidc/callback');
+    const completed = await alice.request(
+      'get',
+      callback.pathname + callback.search,
+    );
+    expect(completed.status).toBe(303);
+    const session = await alice.request('get', '/api/workforce/session');
+    expect(session.body.staffId).toBe(env.upstream.actors[0]!.staffId);
+    for (const path of ['/api/runtime', '/api/workforce/runtime'])
+      expect((await alice.request('get', path)).body.provider).toBe('oidc');
+    expect(
+      (
+        await alice.request(
+          'get',
+          '/api/auth/auth0/callback?state=unbound&code=unused',
+        )
+      ).status,
+    ).toBe(400);
+    expect(env.upstream.metrics.providerExchanges).toBe(1);
+  });
+
   it('exposes only exact sandbox tenant/workspace runtime metadata for installation-aware preflight', async () => {
     const env = await environment(),
       actor = env.actor(0);

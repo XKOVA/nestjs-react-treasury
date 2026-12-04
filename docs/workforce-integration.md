@@ -40,7 +40,7 @@ Choose `callbackMode` in the configuration file before anyone signs in. The exam
 | `dedicated` (default) | `https://localhost:5445/api/workforce/login/callback` | `https://localhost:5445/api/workforce/action/callback` |
 | `shared`              | `https://localhost:5445/api/auth/PROVIDER/callback`   | `https://localhost:5445/api/auth/PROVIDER/callback`    |
 
-`PROVIDER` is the configured `provider` value, `auth0` or `cognito`. Shared mode lets you reuse one callback URL that is already registered with your provider. No other callback URL can be configured.
+`PROVIDER` is the configured `provider` value: `auth0`, `cognito`, or `oidc` for any other OIDC provider. Shared mode lets you reuse one callback URL that is already registered with your provider. No other callback URL can be configured.
 
 Register the exact URLs with your provider client and with the XKOVA staff application, then check that the registration readback contains them. A provider client shared with another app does not share that app's sessions, staff bindings or grants.
 
@@ -75,7 +75,7 @@ Startup rejects `http://` origins, paths, trailing slashes, wildcards, IP addres
 
 | JSON field                                                      | Source and handling                                                                                                                  |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `provider`                                                      | `auth0` or `cognito`; one registration per configuration file                                                                        |
+| `provider`                                                      | `auth0`, `cognito`, or `oidc` for any other OIDC provider; one registration per configuration file                                   |
 | `callbackMode` (optional)                                       | `dedicated` (default) or `shared`; selects the callback URLs above                                                                   |
 | `issuer`, `clientId`, `jwksUri`                                 | Exact provider values, including the issuer's trailing slash where the provider uses one                                             |
 | `clientSecret`                                                  | Provider client secret; server only                                                                                                  |
