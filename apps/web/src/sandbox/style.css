@@ -1,0 +1,174 @@
+.workforce-shell > header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 79px;
+  padding: 1rem 2rem;
+  background: #102f21;
+  color: #fff;
+}
+.workforce-shell > header > a {
+  font-weight: 800;
+  font-size: 1.5rem;
+}
+.workforce-shell > header > button {
+  margin-left: auto;
+}
+.workforce-badge {
+  background: #f9e8bd;
+  color: #593b08;
+  border: 1px solid #bb944a;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+}
+.workforce-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+  max-width: 1440px;
+  margin: auto;
+  gap: 2rem;
+  padding: 2rem;
+}
+.workforce-layout > aside {
+  align-self: start;
+  position: sticky;
+  top: 1rem;
+  background: #e8efe7;
+  color: #20342d;
+  padding: 1.3rem;
+  border: 1px solid #a9b5a3;
+  border-radius: 12px;
+}
+.workforce-layout > main {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+}
+.workforce-layout .card {
+  margin-bottom: 1.5rem;
+}
+.workforce-layout form {
+  margin-top: 1.5rem;
+}
+.workforce-layout label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 1rem 0;
+  font-weight: 650;
+}
+.workforce-layout input,
+.workforce-layout select {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #6b7f70;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #20342d;
+}
+.workforce-layout small {
+  font-weight: 400;
+}
+.workforce-layout pre,
+.workforce-shell dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24rem;
+  overflow: auto;
+  padding: 1rem;
+  background: #f0f3ee;
+  border: 1px solid #a9b5a3;
+  border-radius: 0.4rem;
+  color: #20342d;
+}
+.workforce-layout dd {
+  margin: 0 0 0.8rem;
+  overflow-wrap: anywhere;
+}
+.workforce-layout dt {
+  font-weight: 700;
+}
+.workforce-records article {
+  padding: 1rem 0;
+  border-bottom: 1px solid #a9b5a3;
+  overflow-wrap: anywhere;
+}
+.workforce-layout summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.6rem 0;
+}
+.workforce-layout button:focus-visible,
+.workforce-layout summary:focus-visible,
+.workforce-layout input:focus-visible,
+.workforce-layout select:focus-visible {
+  outline: 3px solid #235d40;
+  outline-offset: 3px;
+}
+.workforce-layout [tabindex='-1']:focus {
+  outline: 2px solid #235d40;
+  outline-offset: 4px;
+}
+.workforce-layout aside details + details {
+  border-top: 1px solid #a9b5a3;
+}
+.workforce-layout aside ol {
+  padding-left: 1.3rem;
+}
+.workforce-shell dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.workforce-shell dialog .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+@media (max-width: 800px) {
+  .workforce-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .workforce-layout > aside {
+    position: static;
+    order: 2;
+  }
+  .workforce-shell > header {
+    padding: 1rem;
+  }
+  .workforce-layout .actions {
+    flex-wrap: wrap;
+  }
+  .workforce-layout button {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workforce-shell * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+.workforce-shell > header .quiet {
+  --button-bg: #e8efe7;
+  --button-hover-bg: #d3e3d2;
+  --button-active-bg: #b9d2b8;
+  --button-color: #20342d;
+  --button-border: #a9b5a3;
+}
+.workforce-shell > header button:focus-visible,
+.workforce-shell > header a:focus-visible {
+  outline: 3px solid #f9e8bd;
+  outline-offset: 4px;
+}
+.workforce-layout summary:hover {
+  color: #173f2c;
+  text-decoration: underline;
+}

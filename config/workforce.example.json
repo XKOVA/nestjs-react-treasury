@@ -1,0 +1,16 @@
+{
+  "provider": "auth0",
+  "callbackMode": "dedicated",
+  "issuer": "https://tenant.example.com/",
+  "clientId": "REPLACE_WITH_CLIENT_ID",
+  "clientSecret": "REPLACE_WITH_SERVER_SECRET",
+  "jwksUri": "https://tenant.example.com/.well-known/jwks.json",
+  "apiKey": "xkv_test_REPLACE_WITH_SANDBOX_SECRET",
+  "workforceKey": "xkova_wf_REPLACE_WITH_REGISTERED_SELECTOR",
+  "applicationId": "00000000-0000-4000-8000-000000000001",
+  "tenantId": "00000000-0000-4000-8000-000000000002",
+  "workspaceId": "00000000-0000-4000-8000-000000000003",
+  "providerNamespace": "REPLACE_WITH_EXACT_NAMESPACE",
+  "allowedChainRefs": ["43113"],
+  "creationChains": []
+}
