@@ -181,7 +181,7 @@ describe('workforce error mapping and request logging', () => {
       code: 'HUMAN_AUTHORIZATION_REQUIRED',
       workReference: workRef,
     });
-    const provisioning = run(new StaffWalletProvisioningPending(workRef));
+    const provisioning = run(new StaffWalletProvisioningPending(workRef, 1));
     expect(provisioning.status).toBe(503);
     expect(provisioning.body).toMatchObject({
       code: 'STAFF_MPC_PROVISIONING_PENDING',
@@ -313,8 +313,22 @@ describe('documented 409 product refusals keep their status with a clear code', 
         status: 409,
         correlationId: 'corr-2',
         details: {
+          on_chain_safe_nonce: 4,
+          blocking_operation_ids: [],
+          blocking_operations: [],
           blocking_transfer_ids: ['trf_G1h2J3k4L5m6N7p8Q9r0S1'],
+          blocking_transfers: [
+            {
+              transfer_id: 'trf_G1h2J3k4L5m6N7p8Q9r0S1',
+              vault_id: 'vlt_fixture',
+              safe_nonce: 4,
+            },
+          ],
           unreserved_safe_nonces: [],
+          blocking_truncated: false,
+          cancel_route:
+            'POST /v1/tokenization/tokens/{id}/operations/{opId}/cancel',
+          transfer_cancel_route: 'POST /v1/treasury/transfers/{id}/cancel',
         },
       }),
     );

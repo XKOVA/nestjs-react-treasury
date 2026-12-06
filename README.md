@@ -72,7 +72,7 @@ Provider guides:
 
 The synthetic preview runs with no accounts, keys or network calls.
 
-Use Node 22.23.4, npm 10.9.9 and an OpenSSL version that supports `-addext`.
+Use Node 26.14.0, npm 11.21.3 and an OpenSSL version that supports `-addext`.
 
 ```sh
 npm ci --ignore-scripts
@@ -104,7 +104,7 @@ Not tested: Safe creation and the other resource requests, signer and threshold 
 
 ## Tested Versions
 
-Node 22.23.4, npm 10.9.9 and `@xkova/sdk@0.1.0-alpha.19` (server only). No workspace depends on `@xkova/browser`. Full versions are in [compatibility](docs/compatibility.md).
+Node 26.14.0, npm 11.21.3 and `@xkova/sdk@0.1.0-alpha.19` (server only). No workspace depends on `@xkova/browser`. Full versions are in [compatibility](docs/compatibility.md).
 
 ## Commands
 

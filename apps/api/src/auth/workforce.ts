@@ -116,7 +116,6 @@ export async function createWorkforceAuth(input: {
   )
     throw new Error('Pin a workforce login age between 1 and 300 seconds');
   const origin = new URL(input.oidc.callback).origin;
-  const provider = await createOidcAdapter(input.oidc, input.oidcFetch);
   const sdk = new XKOVAWorkforceBffClient({
     baseUrl: pins.baseUrl,
     apiKey: pins.apiKey,
@@ -124,6 +123,14 @@ export async function createWorkforceAuth(input: {
     timeoutMs: UPSTREAM_TIMEOUT_MS,
     ...(input.apiFetch && { fetchImpl: input.apiFetch }),
   });
+  const application = await sdk.getApplicationStatus();
+  if (
+    application.application_id !== pins.applicationId ||
+    application.workspace_id !== pins.workspaceId ||
+    application.workspace_mode !== 'sandbox'
+  )
+    throw new WorkforceBindingError();
+  const provider = await createOidcAdapter(input.oidc, input.oidcFetch);
 
   async function assertBinding(
     stored: StoredXKOVAWorkforceSession<WorkforceApplicationData>,

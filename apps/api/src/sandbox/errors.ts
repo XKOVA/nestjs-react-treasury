@@ -7,7 +7,12 @@ import {
 import type { Request, Response } from 'express';
 import pg from 'pg';
 import { z, ZodError } from 'zod';
-import { XKOVAApiError } from '@xkova/sdk';
+import {
+  XKOVAApiError,
+  hasErrorCode,
+  isStepUpRequired,
+  isSafeNonceBlocked,
+} from '@xkova/sdk';
 import { XKOVAWorkforceBffError } from '@xkova/sdk/workforce-bff';
 import { LocalLockTimeoutError } from '../persistence/local-lock.js';
 import {
@@ -123,58 +128,13 @@ export function isUpstreamSessionFailure(error: unknown) {
 }
 /** Platform pass-through availability failure; its Retry-After is forwarded only when well formed. */
 export function isUpstreamUnavailable(error: unknown) {
-  return (
-    error instanceof XKOVAApiError &&
-    error.status === 503 &&
-    error.code === 'service_unavailable'
-  );
-}
-export function validRetryAfter(value: string | undefined) {
-  return value &&
-    (/^\d{1,10}$/.test(value) ||
-      (Number.isFinite(Date.parse(value)) &&
-        new Date(value).toUTCString() === value))
-    ? value
-    : undefined;
+  return hasErrorCode(error, 'service_unavailable') && error.status === 503;
 }
 
 export const IDEMPOTENCY_CONFLICT_MESSAGE =
   'XKOVA already holds this saved request key for different input. The saved request is stopped and is not sent again. Review the existing vault proposals before preparing a new request.';
 export const SAFE_NONCE_BLOCKED_MESSAGE =
   'XKOVA refused this build because a lower Safe nonce is still held by an unsigned operation or an unexecuted treasury transfer. Nothing was reserved. Sign, execute or cancel the named blocker in nonce order, then start the request again.';
-
-const blockerId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
-const nonceText = z.union([
-  z.string().regex(/^(0|[1-9][0-9]{0,77})$/),
-  z.number().int().nonnegative(),
-]);
-const blockedDetails = z.object({
-  blocking_operations: z
-    .array(
-      z.object({
-        operation_id: blockerId,
-        kind: z
-          .string()
-          .regex(/^[a-z_]{1,40}$/)
-          .optional(),
-        safe_nonce: nonceText.optional(),
-      }),
-    )
-    .optional(),
-  blocking_transfers: z
-    .array(
-      z.object({
-        transfer_id: blockerId,
-        vault_id: blockerId.optional(),
-        safe_nonce: nonceText.optional(),
-      }),
-    )
-    .optional(),
-  blocking_operation_ids: z.array(blockerId).optional(),
-  blocking_transfer_ids: z.array(blockerId).optional(),
-  unreserved_safe_nonces: z.array(nonceText).optional(),
-  blocking_truncated: z.boolean().optional(),
-});
 
 /** Bounded, credential-free projection of a Safe nonce refusal for the staff member who must resolve it. */
 export interface SafeNonceBlockers {
@@ -193,7 +153,7 @@ export interface SafeNonceBlockers {
  *   (transfer submission): a lower Safe nonce is held by people. Nothing was reserved, so a later
  *   explicit attempt is safe once the blocker is signed, executed or cancelled. Never retried here.
  *
- * Unrecognized or malformed details still classify by code; only validated IDs and nonces are kept.
+ * The SDK's shared blocker details supply the structured recovery information.
  * @returns `undefined` for every other error.
  */
 export function classifyProductRefusal(
@@ -202,49 +162,33 @@ export function classifyProductRefusal(
   | { code: 'IDEMPOTENCY_CONFLICT'; message: string }
   | { code: 'SAFE_NONCE_BLOCKED'; message: string; blockers: SafeNonceBlockers }
   | undefined {
-  if (!(error instanceof XKOVAApiError) || error.status !== 409) return;
-  if (error.code === 'idempotency_conflict')
+  if (hasErrorCode(error, 'idempotency_conflict') && error.status === 409)
     return {
       code: 'IDEMPOTENCY_CONFLICT',
       message: IDEMPOTENCY_CONFLICT_MESSAGE,
     };
-  if (
-    error.code !== 'tokenization_safe_nonce_blocked' &&
-    error.code !== 'treasury_transfer_nonce_blocked'
-  )
-    return;
-  const parsed = blockedDetails.safeParse(error.details ?? {});
-  const d = parsed.success ? parsed.data : {};
-  const nonce = (v: string | number | undefined) =>
-    v === undefined ? {} : { safeNonce: String(v) };
-  const operations: SafeNonceBlockers['operations'] = d.blocking_operations
-    ? d.blocking_operations.map((v) => ({
-        id: v.operation_id,
-        ...(v.kind ? { kind: v.kind } : {}),
-        ...nonce(v.safe_nonce),
-      }))
-    : (d.blocking_operation_ids ?? []).map((id) => ({ id }));
-  const transfers: SafeNonceBlockers['transfers'] = d.blocking_transfers
-    ? d.blocking_transfers.map((v) => ({
-        id: v.transfer_id,
-        ...(v.vault_id ? { vaultId: v.vault_id } : {}),
-        ...nonce(v.safe_nonce),
-      }))
-    : (d.blocking_transfer_ids ?? []).map((id) => ({ id }));
+  if (!isSafeNonceBlocked(error) || error.status !== 409) return;
+  const d = error.details;
   return {
     code: 'SAFE_NONCE_BLOCKED',
     message: SAFE_NONCE_BLOCKED_MESSAGE,
     blockers: {
-      operations: operations.slice(0, 20),
-      transfers: transfers.slice(0, 20),
-      unreservedSafeNonces: (d.unreserved_safe_nonces ?? [])
-        .slice(0, 20)
-        .map(String),
+      operations: d.blocking_operations.slice(0, 20).map((operation) => ({
+        id: operation.operation_id,
+        kind: operation.kind,
+        safeNonce: String(operation.safe_nonce),
+      })),
+      transfers: d.blocking_transfers.slice(0, 20).map((transfer) => ({
+        id: transfer.transfer_id,
+        vaultId: transfer.vault_id,
+        safeNonce: String(transfer.safe_nonce),
+      })),
+      unreservedSafeNonces: d.unreserved_safe_nonces.slice(0, 20).map(String),
       truncated:
-        !parsed.success ||
-        !!d.blocking_truncated ||
-        operations.length > 20 ||
-        transfers.length > 20,
+        d.blocking_truncated ||
+        d.blocking_operations.length > 20 ||
+        d.blocking_transfers.length > 20 ||
+        d.unreserved_safe_nonces.length > 20,
     },
   };
 }
@@ -274,14 +218,17 @@ export class WorkforceErrors implements ExceptionFilter {
     const ended = isUpstreamSessionFailure(error);
     const unavailable = isUpstreamUnavailable(error);
     const refusal = classifyProductRefusal(error);
-    if (error instanceof StaffWalletProvisioningPending)
-      response.setHeader('Retry-After', '1');
+    if (error instanceof StaffWalletProvisioningPending) {
+      if (error.retryAfterSeconds !== undefined)
+        response.setHeader('Retry-After', String(error.retryAfterSeconds));
+    }
     if (local) response.setHeader('Retry-After', '2');
     const retryAfter =
       unavailable && error instanceof XKOVAApiError
-        ? validRetryAfter(error.retryAfter)
+        ? error.retryAfterSeconds
         : undefined;
-    if (retryAfter) response.setHeader('Retry-After', retryAfter);
+    if (retryAfter !== undefined)
+      response.setHeader('Retry-After', String(retryAfter));
     const status =
       error instanceof ZodError
         ? 400
@@ -312,6 +259,16 @@ export class WorkforceErrors implements ExceptionFilter {
       } catch {
         /* The 401 still sends the staff member to sign in; the record expires on its own. */
       }
+    }
+    if (isStepUpRequired(error)) {
+      response.status(403).json({
+        code: error.code,
+        message: error.details?.recent_sign_in_required
+          ? 'Sign in again with your staff identity before resuming the saved action.'
+          : 'Complete the required stronger authentication before resuming the saved action.',
+        requestId,
+      });
+      return;
     }
     response.status(status).json({
       code: refusal

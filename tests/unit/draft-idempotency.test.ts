@@ -198,75 +198,98 @@ describe('C3 treasury draft idempotency with a stable per-draft key', () => {
 });
 
 describe('C4 Safe nonce blocking refusals', () => {
-  const blocked = (details?: Record<string, unknown>) =>
+  const blocked = (
+    details?: Record<string, unknown>,
+    code = 'tokenization_safe_nonce_blocked',
+  ) =>
     new XKOVAApiError({
-      code: 'tokenization_safe_nonce_blocked',
+      code,
       message: 'Controlled refusal',
       status: 409,
       correlationId: 'corr-2',
-      details,
-    });
-
-  it('maps tokenization_safe_nonce_blocked to a bounded blocked state naming the blockers', () => {
-    const result = classifyProductRefusal(
-      blocked({
-        on_chain_safe_nonce: '4',
-        blocking_operations: [
-          {
-            operation_id: 'tkop_A1b2C3d4E5f6G7h8J9k0L1',
-            customer_token_id: 'ctk_B1c2D3e4F5g6H7j8K9m0N1',
-            kind: 'set_policy',
-            safe_nonce: '4',
-          },
-        ],
-        blocking_transfers: [
-          {
-            transfer_id: 'trf_G1h2J3k4L5m6N7p8Q9r0S1',
-            vault_id: walletId,
-            safe_nonce: 5,
-          },
-        ],
-        unreserved_safe_nonces: ['6'],
+      details: {
+        on_chain_safe_nonce: 4,
+        blocking_operation_ids: [],
+        blocking_operations: [],
+        blocking_transfer_ids: [],
+        blocking_transfers: [],
+        unreserved_safe_nonces: [],
         blocking_truncated: false,
         cancel_route:
           'POST /v1/tokenization/tokens/{id}/operations/{opId}/cancel',
-      }),
-    );
-    expect(result).toEqual({
-      code: 'SAFE_NONCE_BLOCKED',
-      message: SAFE_NONCE_BLOCKED_MESSAGE,
-      blockers: {
-        operations: [
-          {
-            id: 'tkop_A1b2C3d4E5f6G7h8J9k0L1',
-            kind: 'set_policy',
-            safeNonce: '4',
-          },
-        ],
-        transfers: [
-          {
-            id: 'trf_G1h2J3k4L5m6N7p8Q9r0S1',
-            vaultId: walletId,
-            safeNonce: '5',
-          },
-        ],
-        unreservedSafeNonces: ['6'],
-        truncated: false,
+        transfer_cancel_route: 'POST /v1/treasury/transfers/{id}/cancel',
+        ...details,
       },
     });
-  });
 
-  it('keeps the blocked code for malformed details and marks the projection truncated', () => {
+  it.each([
+    'tokenization_safe_nonce_blocked',
+    'treasury_transfer_nonce_blocked',
+  ])(
+    'maps %s through the shared shape, preserving the prefixed blocker IDs',
+    (code) => {
+      const result = classifyProductRefusal(
+        blocked(
+          {
+            on_chain_safe_nonce: 4,
+            blocking_operation_ids: ['tkop_A1b2C3d4E5f6G7h8J9k0L1'],
+            blocking_transfer_ids: ['trf_G1h2J3k4L5m6N7p8Q9r0S1'],
+            blocking_operations: [
+              {
+                operation_id: 'tkop_A1b2C3d4E5f6G7h8J9k0L1',
+                customer_token_id: 'ctk_B1c2D3e4F5g6H7j8K9m0N1',
+                kind: 'set_policy',
+                safe_nonce: 4,
+              },
+            ],
+            blocking_transfers: [
+              {
+                transfer_id: 'trf_G1h2J3k4L5m6N7p8Q9r0S1',
+                vault_id: walletId,
+                safe_nonce: 5,
+              },
+            ],
+            unreserved_safe_nonces: [6],
+            blocking_truncated: false,
+            cancel_route:
+              'POST /v1/tokenization/tokens/{id}/operations/{opId}/cancel',
+          },
+          code,
+        ),
+      );
+      expect(result).toEqual({
+        code: 'SAFE_NONCE_BLOCKED',
+        message: SAFE_NONCE_BLOCKED_MESSAGE,
+        blockers: {
+          operations: [
+            {
+              id: 'tkop_A1b2C3d4E5f6G7h8J9k0L1',
+              kind: 'set_policy',
+              safeNonce: '4',
+            },
+          ],
+          transfers: [
+            {
+              id: 'trf_G1h2J3k4L5m6N7p8Q9r0S1',
+              vaultId: walletId,
+              safeNonce: '5',
+            },
+          ],
+          unreservedSafeNonces: ['6'],
+          truncated: false,
+        },
+      });
+    },
+  );
+
+  it('omits recovery instructions for a malformed details response', () => {
     const result = classifyProductRefusal(
       blocked({ blocking_operations: [{ operation_id: '<script>' }] }),
     );
-    expect(result?.code).toBe('SAFE_NONCE_BLOCKED');
-    expect(result).toMatchObject({
-      blockers: { operations: [], transfers: [], truncated: true },
-    });
+    expect(result).toBeUndefined();
   });
 
-  it('maps treasury_transfer_nonce_blocked from ID lists and ignores unrelated errors', () => {
+  it('rejects older ID-only treasury details and ignores unrelated errors', () => {
     expect(
       classifyProductRefusal(
         new XKOVAApiError({
@@ -277,10 +300,7 @@ describe('C4 Safe nonce blocking refusals', () => {
           details: { blocking_operation_ids: ['tkop_A1b2C3d4E5f6G7h8J9k0L1'] },
         }),
       ),
-    ).toMatchObject({
-      code: 'SAFE_NONCE_BLOCKED',
-      blockers: { operations: [{ id: 'tkop_A1b2C3d4E5f6G7h8J9k0L1' }] },
-    });
+    ).toBeUndefined();
     expect(
       classifyProductRefusal(
         new XKOVAApiError({

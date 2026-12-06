@@ -1,12 +1,21 @@
 # Changelog
 
-## 0.1.0-preview.1: Unreleased
+## 0.1.0-preview.1 (December 6, 2026)
 
+### Release Highlights
+
+- Pin the server SDK to `0.1.0-alpha.23`.
+- Check the workforce application at startup and use the SDK’s typed Safe nonce details and queue read.
+- Verify Auth0 workforce sign-in and the staff wallet and workspace reads in the public sandbox.
+
+### Earlier Preview Changes
+
+- Use Node.js 26.14.0 with its bundled npm 11.21.3 and Node.js 26 type definitions.
+- Update `viem` to 2.58.10 for Safe typed-data digest checks. Override `ws` to 8.23.1 (GHSA-37g9-w4hg-h9qr, reached through `viem`); `npm audit` reports 0 vulnerabilities.
 - Add a Bring Your Own Sign-On section to the README, a guide for other OIDC providers, and exact callback URLs in every provider guide. Rewrite the public docs in plain language.
 - Add an `oidc` provider ID for staff sign-in with any other OpenID Connect provider, alongside `auth0` and `cognito`. The `oidc` ID is tested only with a simulated provider.
 
-- Override `ws` to `8.23.0` (GHSA-37g9-w4hg-h9qr, reached through `viem`); `npm audit` reports 0 vulnerabilities. `viem` is unchanged.
-- Update dependencies to the latest release in their current major version, including NestJS 12.6.3, Vite 8.4.1, Playwright 1.65.2, openid-client 6.9.1 and jose 6.2.19. TypeScript stays on 5.9.3 and Node.js types on 22.x.
+- Update dependencies to the latest release in their current major version, including NestJS 12.6.3, Vite 8.4.1, Playwright 1.65.2, openid-client 6.9.1 and jose 6.2.19. TypeScript stays on 5.9.3.
 - Update the CI actions to `actions/checkout` 7.0.1 and `actions/setup-node` 7.1.0, pinned by commit.
 - Pin public server SDK `0.1.0-alpha.19`. Treasury transfer drafts reuse their durable per-work `Idempotency-Key`; an explicit **Recover Saved Draft** replays an unresolved draft with the same key so XKOVA returns the existing draft instead of reserving another Safe nonce. `idempotency_conflict` stops the saved request with a clear `conflict` state.
 - Map `tokenization_safe_nonce_blocked` and `treasury_transfer_nonce_blocked` to 409 `SAFE_NONCE_BLOCKED` with a bounded blocker list (operations, transfers, `unreservedSafeNonces`); no automatic retry. Unexecuted proposals now say they hold a Safe nonce and block tokenization builds on that Safe.

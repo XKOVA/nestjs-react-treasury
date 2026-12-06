@@ -4,7 +4,7 @@ Read [README](README.md), [architecture](docs/architecture.md), [workforce integ
 
 ## Commands
 
-Node 22.23.4 and npm 10.9.9.
+Node 26.14.0 and npm 11.21.3.
 
 | Command                             | Purpose                                                               |
 | ----------------------------------- | --------------------------------------------------------------------- |
