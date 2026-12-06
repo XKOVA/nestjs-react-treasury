@@ -21,7 +21,7 @@ Add `webhook` to the private workforce configuration file:
 
 At startup the server reads the workspace through the SDK. It must match the configured tenant and workspace and report sandbox. If the identifiers do not match, check the values returned by XKOVA; do not convert between ID formats.
 
-The observer key needs the SDK reads `workspaces.retrieve`, `treasury.getTransfer` and `tokenization.getOperation`. Grant the minimum permissions for those reads; do not use an unrestricted management key.
+The observer key needs the SDK reads `workspaces.retrieve`, `treasury.getTransfer` and `tokenization.getOperation`. For token operations, assign the key a role containing `token.read` and select the `token` scope. Verify those grants along with the Treasury read grants in the Console key preview. Live read-only token operation access requires the corresponding XKOVA deployment.
 
 ## Endpoint Setup
 

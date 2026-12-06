@@ -215,6 +215,15 @@ export async function workforceFixture(
         const body = options?.body ? JSON.parse(String(options.body)) : {};
         const custom = await resourceFetch?.(target, options);
         if (custom) return custom;
+        if (target.pathname === '/v1/workforce-auth/status') {
+          return Response.json({
+            application_id: pins.applicationId,
+            workspace_id: pins.workspaceId,
+            name: 'Fixture Workforce Application',
+            workspace_mode: 'sandbox',
+            ready: true,
+          });
+        }
         if (target.pathname === '/v1/workforce-auth/transactions') {
           challenge = body.code_challenge;
           nonce = 'n'.repeat(43);

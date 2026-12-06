@@ -470,6 +470,15 @@ export async function workforceUpstream(
     expect(headers.has('X-Account-Holder-Id')).toBe(false);
     const payload = init?.body ? JSON.parse(String(init.body)) : {};
     const path = url.pathname.replace(/^\/v1/, '');
+    if (path === '/workforce-auth/status') {
+      return Response.json({
+        application_id: settings.provider.applicationId,
+        workspace_id: settings.provider.workspaceId,
+        name: 'Fixture Workforce Application',
+        workspace_mode: 'sandbox',
+        ready: true,
+      });
+    }
     if (path === '/workforce-auth/transactions') {
       if (
         controls.callbackUris &&
@@ -702,6 +711,18 @@ export async function workforceUpstream(
         });
         return error(403, 'human_authorization_required', {
           authorization_token: locator,
+          operation: 'fixture.action',
+          proof_method: 'external_oidc',
+          review: {
+            version: 1,
+            operation: 'fixture.action',
+            method: init?.method ?? 'POST',
+            path,
+            workspace_type: 'sandbox',
+            request: payload,
+          },
+          review_digest: digest,
+          expires_at: new Date(Date.now() + 120000).toISOString(),
         });
       }
       grant.used = true;

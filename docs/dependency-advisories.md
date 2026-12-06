@@ -1,6 +1,6 @@
 # Dependency Advisories
 
-The root `package.json` overrides `ws` to `8.23.0` for [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) (memory exhaustion through unbounded automatic pong responses, affecting 8.0.0 to 8.22.2). `ws` is reached through the exact `viem` pin and `isows`. The API uses `viem` only for local Safe typed-data hashing and opens no WebSocket transport. Remove the override once a `viem` release that depends on a fixed `ws` is adopted.
+The root `package.json` overrides `ws` to `8.23.1`. This includes the fix for [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr), a memory exhaustion issue in releases through 8.22.2. The API uses `viem@2.58.10` only to hash Safe typed data locally. It opens no WebSocket transport.
 
 Check the current lockfile without changing dependencies:
 

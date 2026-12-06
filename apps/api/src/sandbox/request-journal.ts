@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { z } from 'zod';
-import { XKOVAApiError } from '@xkova/sdk';
+import { isHumanAuthorizationRequired } from '@xkova/sdk';
 import type { XKOVAWorkforceActionGrant } from '@xkova/sdk/workforce-bff';
 import type {
   createWorkforceAuth,
@@ -47,7 +47,6 @@ export interface RequestJournalPorts {
     'inspectAction' | 'withRequestResources'
   >;
 }
-const opaque = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 /** The next checkpoint for one inspected receipt, plus its dependent local records. */
 type ReceiptPlan = {
   updated: LedgerWork;
@@ -567,14 +566,8 @@ export class WorkforceRequestJournal {
           );
         return this.ports.readWork(reference, workRef);
       } catch (error) {
-        if (
-          error instanceof XKOVAApiError &&
-          error.code === 'human_authorization_required'
-        ) {
-          const locator = z
-            .object({ authorization_token: opaque })
-            .passthrough()
-            .parse(error.details).authorization_token;
+        if (isHumanAuthorizationRequired(error)) {
+          const locator = error.details.authorization_token;
           const actionReview = await this.ports.auth.inspectAction(
             reference,
             locator,

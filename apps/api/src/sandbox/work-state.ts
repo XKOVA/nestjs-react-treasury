@@ -100,7 +100,10 @@ export class ExistingWorkUnresolved extends ConflictException {
 
 /** Only the exact native committed reservation signal, never a generic upstream failure. */
 export class StaffWalletProvisioningPending extends ServiceUnavailableException {
-  constructor(readonly workReference: string) {
+  constructor(
+    readonly workReference: string,
+    readonly retryAfterSeconds?: number,
+  ) {
     super(
       'The existing staff wallet reservation is provisioning. Refresh its state before a new explicit enrollment phase.',
     );

@@ -12,18 +12,22 @@ This page lists the versions the starter is built with and what has been tested.
 
 ## Versions
 
+The API pins `viem@2.58.10` for local Safe typed-data hashing. The lockfile resolves `ws@8.23.1`.
+
 | Component                   | Version                                       |
 | --------------------------- | --------------------------------------------- |
-| Node / npm                  | 22.23.4 / 10.9.9                              |
+| Node / npm                  | 26.14.0 / 11.21.3                             |
 | TypeScript                  | 5.9.3, strict                                 |
 | NestJS / Swagger            | 12.6.3 / 12.1.3                               |
 | React / Vite / React plugin | 19.3.1 / 8.4.1 / 6.3.1                        |
-| XKOVA SDK / openid-client   | `@xkova/sdk` 0.1.0-alpha.19 / 6.9.1           |
+| XKOVA SDK / openid-client   | `@xkova/sdk` 0.1.0-alpha.23 / 6.9.1           |
 | Zod / pg / Vitest           | 4.6.7 / 8.23.1 / 5.1.2                        |
 | Playwright / Chromium / axe | 1.65.2 / 159.0.8154.6 / 4.14.1                |
 | PostgreSQL                  | 17.11, digest-pinned multi-architecture image |
 
-The API pins `@xkova/sdk@0.1.0-alpha.19` exactly. No workspace depends on `@xkova/browser`; wallet setup and signing use XKOVA-hosted pages. See [SDK usage](sdk-usage.md).
+TypeScript stays on 5.9.3 because [NestJS Swagger 12.1.3](https://github.com/nestjs/swagger/blob/12.1.3/package.json) declares a TypeScript peer range of `^5.5.0 || ^6.0.0`.
+
+The API pins `@xkova/sdk@0.1.0-alpha.23` exactly. No workspace depends on `@xkova/browser`; wallet setup and signing use XKOVA-hosted pages. See [SDK usage](sdk-usage.md).
 
 ## Tested With Real Accounts
 
