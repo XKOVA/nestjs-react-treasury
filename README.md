@@ -54,11 +54,11 @@ Status: Tested with Auth0 and Amazon Cognito. The `oidc` provider ID is covered 
 
 ### What You Configure in the XKOVA Console
 
-| Console area                  | What to set                                                                                                                                                                                                                                          |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Settings → API keys           | A dedicated sandbox API key (`xkv_test_`) with `workforce_auth` and the product permissions you use                                                                                                                                                  |
-| Settings → Staff Applications | A staff application with the exact issuer, client ID (audience), JWKS URL, authorization endpoint, origin and the callback URLs you chose. Its readback gives the workforce key (`xkova_wf_`), application, tenant, workspace and provider namespace |
-| Staff admission               | Each provider subject bound to an active staff member, with narrowed roles and grants on the vaults it will use                                                                                                                                      |
+| Console area                  | What to set                                                                                                                                                                                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Settings → API keys           | A dedicated sandbox API key (`xkv_test_`) with the **Staff Applications** (`workforce_auth`) and **Treasury** (`treasury`) scopes                                                                                                                                                     |
+| Settings → Staff Applications | A staff application with the `treasury` product scope and the exact issuer, client ID (audience), JWKS URL, authorization endpoint, origin and the callback URLs you chose. Its readback gives the workforce key (`xkova_wf_`), application, tenant, workspace and provider namespace |
+| Staff admission               | Each provider subject bound to an active staff member, with narrowed roles and grants on the vaults it will use                                                                                                                                                                       |
 
 The [Console setup guide](docs/setup-xkova-console.md) gives the full order. The [workforce integration guide](docs/workforce-integration.md) maps each value to the starter's private configuration file.
 
