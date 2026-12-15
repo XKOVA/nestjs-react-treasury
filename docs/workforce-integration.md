@@ -27,7 +27,8 @@ Complete the [Console setup guide](setup-xkova-console.md) first. In **Settings 
 
 - the provider issuer, client ID (audience), JWKS URL and authorization endpoint, with RS256 ID tokens;
 - the application origin and the callback URLs for your `callbackMode`;
-- a dedicated sandbox API key with `workforce_auth` and the product permissions you use, without wildcards.
+- the `treasury` product scope;
+- a dedicated sandbox API key with both the `workforce_auth` and `treasury` scopes, without wildcards. XKOVA refuses a registration whose key lacks a product scope the application uses.
 
 Then bind each provider subject to an active staff member with narrowed roles and vault grants. The runtime API key cannot register or admit itself, and the starter never infers access from email or group claims. A registration cannot be edited: to change it, create a replacement and revoke the old one.
 
